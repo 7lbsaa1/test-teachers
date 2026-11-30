@@ -1,12 +1,43 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
-import { Sun, Moon, Search, ExternalLink, Sparkles, GraduationCap } from 'lucide-react';
+import { Sun, Moon, Search, ExternalLink, ChevronRight, ChevronLeft } from 'lucide-react';
+import headerLogo from './assets/7lbsaa.webp';
+import footerLogo from './assets/toplogo1.webp';
+import { FacebookIcon, TiktokIcon, PinterestIcon, XIcon } from './socialIcons';
 import { useTeachers } from './useTeachers';
 import { assetUrl, FALLBACK_AVATAR } from './assetUrl';
 
 // صفحة الأدمن بتتحمل عند الطلب بس (lazy) عشان متايدش حجم التحميل على الزوار العاديين
 const Admin = React.lazy(() => import('./Admin'));
+
+const PAGE_SIZE = 12;
+const HOME_URL = 'https://7lbsaa1.github.io/7lbsaa/';
+const FOOTER_LINKS = [
+  { label: 'الصفحة الرئيسية', href: HOME_URL },
+  { label: 'تواصل معنا', href: 'https://7lbsaa1.github.io/7lbsaa.contact-us/' },
+  { label: 'منصة زيادة جودة الصور', href: HOME_URL },
+  { label: 'منصة التمبلتات والميمز', href: 'https://memes-7lbsaa.vercel.app/' },
+];
+const SOCIALS = [
+  { label: 'فيسبوك', href: 'https://www.facebook.com/profile.php?id=61584178882412&locale=ar_AR', Icon: FacebookIcon },
+  { label: 'تيك توك', href: 'https://www.tiktok.com/@7lbsaa1', Icon: TiktokIcon },
+  { label: 'بنترست', href: 'https://www.pinterest.com/7lbsaa1/', Icon: PinterestIcon },
+  { label: 'إكس', href: 'https://x.com/7lbsaa1', Icon: XIcon },
+];
+
+// يرجّع أرقام الصفحات مع نقط (…) لو العدد كبير
+function pageList(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set([1, total, current, current - 1, current + 1]);
+  const nums = [...set].filter((n) => n >= 1 && n <= total).sort((x, y) => x - y);
+  const out = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) out.push('…' + n);
+    out.push(n);
+  });
+  return out;
+}
 
 function App() {
   // المدرسين بقوا لايف من Firebase، مع رجوع تلقائي للنسخة المحلية لو القاعدة فاضية
@@ -16,6 +47,8 @@ function App() {
   const [activeSubject, setActiveSubject] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [darkMode, setDarkMode] = useState(true);
+  const [page, setPage] = useState(1);
+  const gridTopRef = useRef(null);
 
   const headerRef = useRef(null);
   const titleRef = useRef(null);
@@ -60,7 +93,16 @@ function App() {
       );
     }
     setFilteredTeachers(result);
+    setPage(1);
   }, [activeSubject, searchQuery, teachers]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTeachers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageTeachers = filteredTeachers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const goToPage = (n) => {
+    setPage(n);
+    gridTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // دالة سحرية لحساب حركة الماوس وعمل تأثير الـ 3D Tilt والـ Spotlight الإضاءة المتحركة
   const handleMouseMove = (e, id) => {
@@ -134,7 +176,7 @@ function App() {
       <nav ref={headerRef} className="glass-nav">
         <div className="nav-brand">
           <div className="logo-wrapper">
-            <GraduationCap className="logo-icon" size={24} />
+            <img className="logo-img" src={headerLogo} alt="شعار منصة حلبسة" width="44" height="44" />
             <h1>منصة حلبسة</h1>
           </div>
           <span className="sub-brand">بوابتك الذكية لمنصات الثانوية العامة</span>
@@ -185,10 +227,10 @@ function App() {
       </div>
 
       {/* شبكة الكروت المتفاعلة بالـ 3D Effect مثل الفيديو */}
-      <main>
+      <main ref={gridTopRef} className="grid-anchor">
         <motion.div layout className="teachers-grid">
           <AnimatePresence mode="popLayout">
-            {filteredTeachers.map((teacher, index) => (
+            {pageTeachers.map((teacher, index) => (
               <motion.a
                 layout
                 initial={{ opacity: 0, y: 40, scale: 0.9 }}
@@ -238,10 +280,79 @@ function App() {
         {filteredTeachers.length === 0 && (
           <div className="no-results">نأسف، لم نجد أي مدرس يطابق هذا البحث حالياً.</div>
         )}
+
+        {totalPages > 1 && (
+          <nav className="pagination" aria-label="صفحات المدرسين">
+            <button
+              className="page-btn page-arrow"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="الصفحة السابقة"
+            >
+              <ChevronRight size={18} />
+            </button>
+            {pageList(currentPage, totalPages).map((n) =>
+              typeof n === 'string' ? (
+                <span key={n} className="page-dots" aria-hidden="true">…</span>
+              ) : (
+                <button
+                  key={n}
+                  className={`page-btn ${n === currentPage ? 'active' : ''}`}
+                  onClick={() => goToPage(n)}
+                  aria-label={`الصفحة ${n}`}
+                  aria-current={n === currentPage ? 'page' : undefined}
+                >
+                  {n}
+                </button>
+              )
+            )}
+            <button
+              className="page-btn page-arrow"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="الصفحة التالية"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </nav>
+        )}
+        {filteredTeachers.length > 0 && (
+          <p className="page-info">صفحة {currentPage} من {totalPages} • {filteredTeachers.length} مدرس</p>
+        )}
       </main>
 
       <footer className="premium-footer">
-        <p>منصة حلبسة الذكية لمدرسي الثانوية العامة • تم التطوير بكل شغف © 2026</p>
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <img className="footer-logo" src={footerLogo} alt="منصة حلبسة" loading="lazy" />
+            <p>بوابتك الذكية لمنصات الثانوية العامة، كل مدرسيك في مكان واحد.</p>
+          </div>
+
+          <nav className="footer-col" aria-label="روابط المنصة">
+            <h4>روابط المنصة</h4>
+            <ul>
+              {FOOTER_LINKS.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="footer-col">
+            <h4>تابعنا</h4>
+            <div className="social-row">
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <a key={label} className="social-btn" href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                  <Icon size={20} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          جميع الحقوق محفوظة منصة <a href={HOME_URL}>حلبسة</a> © 2026
+        </div>
       </footer>
     </div>
   );
