@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/admin-najsdnskadnaq7lbsaa.teachers.secretid=14.html", "destination": "/index.html" },
+    { "source": "/admin-najsdnskadnaq7lbsaa.teachers.secretid=14", "destination": "/index.html" }
+  ]
+}

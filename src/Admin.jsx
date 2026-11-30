@@ -46,6 +46,15 @@ const EMPTY_FORM = {
 };
 
 export default function Admin() {
+  // صفحة الأدمن مش لازم تظهر في نتايج البحث
+  useEffect(() => {
+    const m = document.createElement("meta");
+    m.name = "robots";
+    m.content = "noindex, nofollow";
+    document.head.appendChild(m);
+    return () => m.remove();
+  }, []);
+
   const [user, setUser] = useState(undefined); // undefined = لسه بيتحقق
   const [teachers, setTeachers] = useState([]);
   const [dbError, setDbError] = useState("");

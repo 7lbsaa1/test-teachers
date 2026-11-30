@@ -10,8 +10,19 @@ import { assetUrl, FALLBACK_AVATAR } from './assetUrl';
 
 // صفحة الأدمن بتتحمل عند الطلب بس (lazy) عشان متايدش حجم التحميل على الزوار العاديين
 const Admin = React.lazy(() => import('./Admin'));
+import NotFound from './NotFound';
 
 const PAGE_SIZE = 12;
+// مسار الأدمن السري (مفيش أي لينك ليه في الموقع). بيتفتح بالمسار الكامل بالظبط.
+const ADMIN_PATH = '/admin-najsdnskadnaq7lbsaa.teachers.secretid=14.html';
+const ADMIN_PATH_CLEAN = ADMIN_PATH.replace(/\.html$/, '');
+const currentPath = () => {
+  let p = window.location.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* مسار غير صالح، نسيبه زي ما هو */ }
+  return p;
+};
+const isAdminPath = (p) => p === ADMIN_PATH || p === ADMIN_PATH_CLEAN;
+const isHomePath = (p) => p === '/' || p === '/index.html' || p === '/index';
 const HOME_URL = 'https://7lbsaa1.github.io/7lbsaa/';
 const FOOTER_LINKS = [
   { label: 'الصفحة الرئيسية', href: HOME_URL },
@@ -43,7 +54,7 @@ function App() {
   // المدرسين بقوا لايف من Firebase، مع رجوع تلقائي للنسخة المحلية لو القاعدة فاضية
   const { teachers } = useTeachers();
   const [filteredTeachers, setFilteredTeachers] = useState(teachers);
-  const [hash, setHash] = useState(window.location.hash);
+  const [path] = useState(currentPath());
   const [activeSubject, setActiveSubject] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [darkMode, setDarkMode] = useState(true);
@@ -73,13 +84,6 @@ function App() {
       body.classList.add('light-mode');
     }
   }, [darkMode]);
-
-  // راوتنج بسيط بالهاش: #/admin بيفتح لوحة التحكم (مخفية، مفيش لينك ليها في الصفحة)
-  useEffect(() => {
-    const onHashChange = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
 
   useEffect(() => {
     let result = teachers;
@@ -139,8 +143,13 @@ function App() {
     });
   };
 
-  // صفحة الأدمن: بالرابط المباشر #/admin بس، مش ظاهرة لأي زائر
-  if (hash.startsWith('#/admin')) {
+  // أي مسار مش موجود: صفحة 404 بتصميم الموقع (مش صفحة خطأ Vercel)
+  if (!isAdminPath(path) && !isHomePath(path)) {
+    return <NotFound />;
+  }
+
+  // صفحة الأدمن: بالمسار السري بس، مش ظاهرة لأي زائر
+  if (isAdminPath(path)) {
     return (
       <React.Suspense
         fallback={

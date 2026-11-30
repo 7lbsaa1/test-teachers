@@ -336,3 +336,13 @@ input:focus-visible { outline: none; } /* الإطار المضيء حوالين
   .premium-footer { padding: 36px 20px 0; border-radius: 22px 22px 0 0; }
   .page-btn { min-width: 40px; height: 40px; }
 }
+
+/* صفحة 404 */
+.nf-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 0%, rgba(14,165,233,.14), transparent 55%), var(--bg-main); font-family: inherit; direction: rtl; }
+.nf-card { max-width: 460px; width: 100%; text-align: center; padding: 40px 28px; border-radius: 24px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(14px); color: var(--text-main); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.nf-logo { border-radius: 20px; margin-bottom: 8px; }
+.nf-code { font-size: 72px; font-weight: 800; line-height: 1.1; background: var(--btn-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nf-card h1 { font-size: 26px; margin: 8px 0 10px; }
+.nf-card p { opacity: .75; line-height: 1.8; margin: 0 0 24px; }
+.nf-btn { display: inline-block; padding: 12px 28px; border-radius: 14px; background: var(--btn-gradient); color: #fff; text-decoration: none; font-weight: 700; }
+.nf-btn:hover { filter: brightness(1.1); }
