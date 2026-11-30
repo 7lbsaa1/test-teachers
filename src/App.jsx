@@ -316,9 +316,6 @@ function App() {
             </button>
           </nav>
         )}
-        {filteredTeachers.length > 0 && (
-          <p className="page-info">صفحة {currentPage} من {totalPages} • {filteredTeachers.length} مدرس</p>
-        )}
       </main>
 
       <footer className="premium-footer">
