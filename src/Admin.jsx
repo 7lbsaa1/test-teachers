@@ -9,6 +9,7 @@ import {
   onAdminChange,
 } from "./db";
 import { assetUrl, FALLBACK_AVATAR } from "./assetUrl";
+import { compressImage, dataUrlBytes, formatBytes } from "./imageUpload";
 import "./admin.css";
 
 const SUBJECTS = [
@@ -55,6 +56,12 @@ export default function Admin() {
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [uploadInfo, setUploadInfo] = useState("");
+  const [compressing, setCompressing] = useState(false);
+
+  // الصورة ممكن تكون رابط أو صورة مرفوعة من الجهاز (Base64)
+  const isUploaded =
+    typeof form.image === "string" && form.image.startsWith("data:");
 
   useEffect(() => onAdminChange(setUser), []);
 
@@ -88,8 +95,34 @@ export default function Admin() {
     }));
   }
 
+  // اختيار صورة من الجهاز: ضغط وتصغير في المتصفح ثم تحويلها Base64
+  async function handleImagePick(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ""; // يسمح باختيار نفس الصورة تاني لو احتاج
+    if (!file) return;
+    setCompressing(true);
+    setUploadInfo("");
+    try {
+      const result = await compressImage(file, { maxSize: 720, quality: 0.82 });
+      setForm((f) => ({ ...f, image: result.dataUrl }));
+      setUploadInfo(
+        "تم ضغط الصورة: " +
+          result.width +
+          "×" +
+          result.height +
+          " بكسل، " +
+          formatBytes(result.bytes) +
+          " — جاهزة للحفظ في Firebase."
+      );
+    } catch (err) {
+      setUploadInfo("فشل تجهيز الصورة: " + (err?.message || err));
+    }
+    setCompressing(false);
+  }
+
   function startEdit(t) {
     setEditingKey(t.key);
+    setUploadInfo("");
     setForm({
       name: t.name || "",
       subject: t.subject || "كيمياء",
@@ -105,6 +138,7 @@ export default function Admin() {
   function resetForm() {
     setEditingKey(null);
     setForm(EMPTY_FORM);
+    setUploadInfo("");
   }
 
   async function handleSave(e) {
@@ -261,26 +295,68 @@ export default function Admin() {
             />
           </label>
           <label className="admin-span-2">
-            رابط الصورة
+            رابط الصورة (اختياري)
             <input
               type="text"
               dir="ltr"
-              placeholder="https://... أو /images/..."
-              value={form.image}
-              onChange={(e) => setForm({ ...form, image: e.target.value })}
+              placeholder="https://... أو /images/... — أو ارفع صورة من جهازك تحت"
+              value={isUploaded ? "" : form.image}
+              onChange={(e) => {
+                setUploadInfo("");
+                setForm({ ...form, image: e.target.value });
+              }}
             />
           </label>
+
+          <div className="admin-span-2 admin-upload">
+            <span className="admin-upload-title">أو ارفع صورة من جهازك</span>
+            <div className="admin-upload-row">
+              <label className="admin-upload-btn">
+                {compressing ? "جاري ضغط الصورة…" : "اختار صورة"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImagePick}
+                  disabled={compressing}
+                />
+              </label>
+              {form.image && (
+                <button
+                  type="button"
+                  className="admin-cancel"
+                  onClick={() => {
+                    setForm({ ...form, image: "" });
+                    setUploadInfo("");
+                  }}
+                >
+                  مسح الصورة
+                </button>
+              )}
+            </div>
+            <p className="admin-hint">
+              الصورة بتتصغر وتتضغط في المتصفح، بتتحول Base64، وبتتحفظ في Firebase
+              مع بيانات المدرس وبتظهر في الموقع فورًا.
+            </p>
+            {uploadInfo && <p className="admin-notice">{uploadInfo}</p>}
+          </div>
         </div>
         {form.image && (
-          <img
-            className="admin-preview"
-            src={assetUrl(form.image)}
-            alt="معاينة"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = FALLBACK_AVATAR;
-            }}
-          />
+          <div className="admin-preview-box">
+            <img
+              className="admin-preview"
+              src={assetUrl(form.image)}
+              alt="معاينة"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = FALLBACK_AVATAR;
+              }}
+            />
+            <span className="admin-preview-meta">
+              {isUploaded
+                ? "مرفوعة من الجهاز (Base64) — " + formatBytes(dataUrlBytes(form.image))
+                : "من رابط"}
+            </span>
+          </div>
         )}
         <div className="admin-form-actions">
           <button type="submit" disabled={busy}>
