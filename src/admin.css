@@ -1,0 +1,229 @@
+/* ستايلات صفحة الأدمن - منفصلة عن ستايلات الموقع الرئيسي */
+.admin-page {
+  min-height: 100vh;
+  background: #070a13;
+  color: #e7ecf5;
+  font-family: inherit;
+  padding: 24px 16px 64px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.admin-loading {
+  text-align: center;
+  margin-top: 40vh;
+  opacity: 0.7;
+}
+
+.admin-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.admin-card h1,
+.admin-card h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.admin-login {
+  max-width: 380px;
+  margin: 15vh auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-login h1 {
+  text-align: center;
+}
+
+.admin-hint {
+  opacity: 0.65;
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+
+.admin-page label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  opacity: 0.95;
+}
+
+.admin-page input,
+.admin-page select {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #e7ecf5;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.admin-page input:focus,
+.admin-page select:focus {
+  border-color: #7dd3fc;
+}
+
+.admin-page button {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  border: none;
+  border-radius: 10px;
+  color: #0b1020;
+  font-weight: 700;
+  padding: 11px 18px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.admin-page button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.admin-span-2 {
+  grid-column: span 2;
+}
+
+.admin-preview {
+  margin-top: 14px;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-cancel,
+.admin-logout {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e7ecf5 !important;
+}
+
+.admin-error {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
+.admin-notice {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: #86efac;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.admin-header h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-user {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.admin-back {
+  color: #7dd3fc;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.admin-row img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.admin-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-row-info span {
+  font-size: 0.82rem;
+  opacity: 0.65;
+}
+
+.admin-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-row-actions button {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.admin-delete {
+  background: rgba(248, 113, 113, 0.15) !important;
+  color: #fca5a5 !important;
+}
+
+@media (max-width: 560px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-span-2 {
+    grid-column: span 1;
+  }
+}
